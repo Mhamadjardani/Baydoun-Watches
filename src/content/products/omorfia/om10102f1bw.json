@@ -1,10 +1,12 @@
 {
-  "title": "Omorfia Men's Watch OM10102F1BW",
+  "title": "Omorfia women's Watch OM10102F1BW",
   "sku": "OM10102F1BW",
+  "subCategory": "general",
   "display": "Analog",
   "gender": "Women",
   "price": 115,
   "discount": 15,
+  "isOutOfStock": false,
   "isNewArrival": false,
   "isVisible": true,
   "isFeatured": false,
