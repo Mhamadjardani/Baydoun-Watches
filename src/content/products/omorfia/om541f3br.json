@@ -1,0 +1,52 @@
+{
+  "title": "Omorfia Women's Watch OM541F3BR",
+  "sku": "OM541F3BR",
+  "subCategory": "general",
+  "display": "Analog",
+  "gender": "Women",
+  "price": 125,
+  "discount": 15,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Movement",
+      "value": "QUARTZ"
+    },
+    {
+      "label": "Band Material",
+      "value": "BRACELET"
+    },
+    {
+      "label": "Band Color",
+      "value": "GOLD"
+    },
+    {
+      "label": "Dial Color",
+      "value": "BURGUNDY "
+    },
+    {
+      "label": "Case Diameter",
+      "value": "24 MM"
+    },
+    {
+      "label": "Case Color",
+      "value": "GOLD"
+    },
+    {
+      "label": "Bezel",
+      "value": "SILVERGOLD"
+    },
+    {
+      "label": "Water Resistant",
+      "value": "3 ATM"
+    }
+  ],
+  "features": [],
+  "imageCount": 1,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
