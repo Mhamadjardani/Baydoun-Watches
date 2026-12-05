@@ -195,6 +195,15 @@ Client comment 2026-10-28: the gold glow/spotlight/gold dust tinted the watches 
 - Homepage watch sections exclude accessories (`isWristwatch` in `app/(site)/page.tsx`). Item page shows "Category:
   Accessories". Categories card shows a product photo (no logo for accessories), falling back to the Baydoun logo.
 
+## Bulk discount tool (2026-12-05)
+- `/admin/products` has a "Bulk discount" panel (`app/admin/products/BulkDiscount.tsx`): category + optional
+  subcategory + discount % (0 removes it). POSTs to `app/api/admin/bulk-discount/route.ts` (same Keystatic admin gate,
+  401 otherwise), which calls `setGitHubCategoryDiscount()` in `lib/githubContent.ts`: reads the latest category files
+  via GraphQL, changes only the "discount" line (inserts it after "price" if missing), and saves ONE commit via the git
+  data API (tree → commit → ref PATCH, force:false, so it refuses if main moved). One commit = one Vercel deploy.
+- Tested against a fake GitHub (no real writes): casio/g-shock 80 → 1 commit; already-equal → no commit.
+- 2026-12-05: Tommy Hilfiger, Calvin Klein and Lacoste all set to 5% (22 files were still 15%).
+
 ## Things that bit us
 - WebFetch on JS-rendered pricing pages returns only the title → use Claude in Chrome.
 - Don't quote pricing/limits from memory → **verify on the official site.**

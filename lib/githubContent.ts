@@ -215,3 +215,93 @@ export async function updateGitHubProductImageCount(
   readCache.set(cacheKey(brand, sku), { product: updatedProduct, expires: Date.now() + READ_CACHE_TTL_MS });
   return updatedProduct;
 }
+
+/**
+ * Sets the discount of every product in one category (and optionally one
+ * subcategory) in a SINGLE commit, so Vercel rebuilds once instead of once per
+ * product. Reads the latest files from GitHub, changes only the "discount"
+ * line, and refuses if main moved meanwhile (no force push).
+ * `discount` null removes the discount.
+ */
+export async function setGitHubCategoryDiscount(brand: string, subCategory: string | null, discount: number | null) {
+  const folder = PRODUCT_FOLDERS[brand];
+  if (!folder) throw new Error("Unknown product brand");
+  const dir = `src/content/products/${folder}`;
+
+  // 1. Latest commit on main and every file of the category, in one GraphQL call.
+  const query = `query($expr: String!) { repository(owner: "${REPO_OWNER}", name: "${REPO_NAME}") {
+    ref(qualifiedName: "refs/heads/${BRANCH}") { target { oid ... on Commit { tree { oid } } } }
+    object(expression: $expr) { ... on Tree { entries { name object { ... on Blob { text } } } } } } }`;
+  const readResponse = await fetch(`${GITHUB_API}/graphql`, {
+    method: "POST",
+    headers: { ...githubHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables: { expr: `${BRANCH}:${dir}` } }),
+    cache: "no-store",
+  });
+  throwIfRateLimited(readResponse);
+  if (!readResponse.ok) throw new Error(`GitHub read failed (${readResponse.status}): ${await readResponse.text()}`);
+  const read = (await readResponse.json()) as {
+    data?: { repository: {
+      ref: { target: { oid: string; tree: { oid: string } } } | null;
+      object: { entries: { name: string; object: { text: string | null } | null }[] } | null;
+    } | null };
+    errors?: { type?: string; message: string }[];
+  };
+  if (read.errors?.some((error) => error.type === "RATE_LIMITED")) throw new GitHubRateLimitError(60);
+  const repo = read.data?.repository;
+  if (!repo?.ref) throw new Error(`GitHub read failed: ${read.errors?.map((e) => e.message).join("; ") ?? "no data"}`);
+  const headOid = repo.ref.target.oid;
+  const baseTree = repo.ref.target.tree.oid;
+
+  // 2. Change only the discount line, keeping each file's formatting.
+  const tree: { path: string; mode: "100644"; type: "blob"; content: string }[] = [];
+  const touched: string[] = [];
+  let matched = 0;
+  for (const entry of repo.object?.entries ?? []) {
+    const text = entry.object?.text;
+    if (!entry.name.endsWith(".json") || !text) continue;
+    const product = JSON.parse(text) as ProductData;
+    const productSub = typeof product.subCategory === "string" && product.subCategory ? product.subCategory : "general";
+    if (subCategory && productSub !== subCategory) continue;
+    matched += 1;
+    if ((product.discount ?? null) === discount) continue;
+
+    const value = discount === null ? "null" : String(discount);
+    let next: string;
+    if (/"discount":\s*(null|-?\d+(\.\d+)?)/.test(text)) {
+      next = text.replace(/("discount":\s*)(null|-?\d+(\.\d+)?)/, `$1${value}`);
+    } else {
+      const price = text.match(/^(\s*)"price":\s*[^,\r\n]+,(\r?\n)/m);
+      if (!price || price.index === undefined) continue;
+      const end = price.index + price[0].length;
+      next = `${text.slice(0, end)}${price[1]}"discount": ${value},${price[2]}${text.slice(end)}`;
+    }
+    tree.push({ path: `${dir}/${entry.name}`, mode: "100644", type: "blob", content: next });
+    touched.push(entry.name.slice(0, -5));
+  }
+
+  if (tree.length === 0) return { matched, changed: 0, commit: null as string | null };
+
+  // 3. One tree, one commit, then move main forward (fails if main changed meanwhile).
+  const post = async (path: string, body: unknown, method = "POST") => {
+    const response = await fetch(`${GITHUB_API}/repos/${REPO_OWNER}/${REPO_NAME}${path}`, {
+      method,
+      headers: { ...githubHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    throwIfRateLimited(response);
+    if (!response.ok) throw new Error(`GitHub write failed (${response.status}): ${await response.text()}`);
+    return (await response.json()) as { sha: string };
+  };
+  const newTree = await post("/git/trees", { base_tree: baseTree, tree });
+  const label = subCategory ? `${brand} ${subCategory}` : brand;
+  const commit = await post("/git/commits", {
+    message: `Set ${discount === null ? "no" : `${discount}%`} discount on ${tree.length} ${label} products`,
+    tree: newTree.sha,
+    parents: [headOid],
+  });
+  await post(`/git/refs/heads/${BRANCH}`, { sha: commit.sha, force: false }, "PATCH");
+
+  for (const sku of touched) readCache.delete(cacheKey(brand, sku));
+  return { matched, changed: tree.length, commit: commit.sha };
+}
