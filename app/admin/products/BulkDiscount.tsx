@@ -62,7 +62,7 @@ export default function BulkDiscount({
       setResult({
         ok: true,
         text: data.changed
-          ? `Saved: ${data.changed} of ${data.matched} ${target} products now ${value === 0 ? "have no discount" : `have ${value}% off`}. The site updates in about 3 minutes.`
+          ? `Saved: ${data.changed} of ${data.matched} ${target} products now ${value === 0 ? "have no discount" : `have ${value}% off`}. The site will update in a few moments.`
           : `Nothing to change: all ${data.matched} ${target} products already ${value === 0 ? "have no discount" : `have ${value}% off`}.`,
       });
     } catch (error) {
