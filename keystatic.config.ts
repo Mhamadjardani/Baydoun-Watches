@@ -26,13 +26,11 @@ function brandCollection(
     path: `src/content/products/${folder}/*`,
     format: { data: "json" },
 
-    columns: [
-      "title",
-      // "category",
-      "subCategory",
-      "price",
-      "createdAt",
-    ],
+    // Brands without subcategories would show an "empty" column, so they list the
+    // discount there instead; the others show it next to the price.
+    columns: subcategories
+      ? ["title", "subCategory", "price", "discount", "createdAt"]
+      : ["title", "price", "discount", "createdAt"],
 
     schema: {
       // ── Identity ────────────────────────────────────────────────────────────
