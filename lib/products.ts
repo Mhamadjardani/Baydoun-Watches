@@ -18,6 +18,7 @@ const BRANDS = [
   "omorfia",
   "rovina",
   "tommyHilfiger",
+  "qq",
   "accessories",
 ] as const;
 
@@ -35,6 +36,7 @@ const brandToFolder: Record<Brand, string> = {
   omorfia: "omorfia",
   rovina: "rovina",
   tommyHilfiger: "tommy-hilfiger",
+  qq: "q-and-q",
   accessories: "accessories",
 };
 

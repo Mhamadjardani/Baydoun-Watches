@@ -140,7 +140,7 @@ const HeroSpotlight = ({ offer }: { offer?: OfferBadge | null }) => {
             transition={{ duration: 1.1, delay: 0.9, ease }}
             className="mt-7 max-w-md font-jost text-base leading-relaxed text-ink/65 sm:text-lg"
           >
-            Iconic watches from Casio, Tommy Hilfiger, Calvin Klein, Lacoste, Omorfia and Rovina,
+            Iconic watches from Casio, Tommy Hilfiger, Calvin Klein, Lacoste, Omorfia, Rovina and Q&amp;Q,
             chosen with care since 1987 and delivered to your door anywhere in Lebanon.
           </motion.p>
           <motion.div

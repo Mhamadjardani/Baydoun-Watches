@@ -30,6 +30,7 @@ export type Product = {
     | "omorfia"
     | "rovina"
     | "tommyHilfiger"
+    | "qq"
     | "accessories";
 };
 

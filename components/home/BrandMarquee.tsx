@@ -15,6 +15,7 @@ const BRANDS = [
   { label: "Lacoste", href: "/collections?brand=lacoste" },
   { label: "Omorfia", href: "/collections?brand=omorfia" },
   { label: "Rovina", href: "/collections?brand=rovina" },
+  { label: "Q&Q", href: "/collections?brand=qq" },
 ];
 
 const LINES = [

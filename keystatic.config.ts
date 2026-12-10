@@ -200,6 +200,7 @@ export default config({
     omorfia: brandCollection("Omorfia", "omorfia", ["Omorfia Club"]),
     rovina: brandCollection("Rovina", "rovina"),
     tommyHilfiger: brandCollection("Tommy Hilfiger", "tommy-hilfiger"),
+    qq: brandCollection("Q&Q", "q-and-q"),
     accessories: brandCollection("Accessories", "accessories", ["Watch Box"], {
       watch: false,
       defaultSubCategory: "watch-box",

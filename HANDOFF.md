@@ -204,6 +204,14 @@ Client comment 2026-10-28: the gold glow/spotlight/gold dust tinted the watches 
 - Tested against a fake GitHub (no real writes): casio/g-shock 80 → 1 commit; already-equal → no commit.
 - 2026-12-05: Tommy Hilfiger, Calvin Klein and Lacoste all set to 5% (22 files were still 15%).
 
+## Q&Q brand (2026-12-10)
+- New Keystatic collection `qq` ("Q&Q", folder `src/content/products/q-and-q/`, `.gitkeep`). Wired like the other brands
+  (type union, BRANDS + folder in products.ts, githubContent, productAdmin, BRAND_LABELS, MobileNavbar, BulkDiscount).
+- Categories logo `public/brands/qq.png`: a plain "Q&Q" wordmark drawn with sharp (NOT the official logo). Replace the
+  file with the official logo (transparent PNG) if the client provides one; keep the name `qq.png`.
+- Also listed in the homepage brand marquee, the hero caption and the site description (layout.tsx).
+- Local: `npx next start -p` was failing ("unknown option -p"); use `node node_modules/next/dist/bin/next start -p 3200`.
+
 ## Things that bit us
 - WebFetch on JS-rendered pricing pages returns only the title → use Claude in Chrome.
 - Don't quote pricing/limits from memory → **verify on the official site.**

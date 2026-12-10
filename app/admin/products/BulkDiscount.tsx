@@ -10,6 +10,7 @@ const BRAND_NAMES: Record<string, string> = {
   omorfia: "Omorfia",
   rovina: "Rovina",
   tommyHilfiger: "Tommy Hilfiger",
+  qq: "Q&Q",
   accessories: "Accessories",
   "g-shock": "G-Shock",
   "baby-g": "Baby-G",
