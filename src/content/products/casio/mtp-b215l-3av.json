@@ -1,0 +1,47 @@
+{
+  "title": "Casio men 3H Watch MTP-B215L-3AV",
+  "sku": "MTP-B215L-3AV",
+  "subCategory": "general",
+  "display": "Analog",
+  "gender": "Men",
+  "price": 110,
+  "discount": 15,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Weight",
+      "value": "35 g"
+    },
+    {
+      "label": "Dimensions",
+      "value": "39.7 × 26 × 7.9 mm"
+    },
+    {
+      "label": "Color",
+      "value": " Silver"
+    },
+    {
+      "label": "Band Material",
+      "value": "Genuine leather"
+    },
+    {
+      "label": "Display Type",
+      "value": "Analog"
+    },
+    {
+      "label": "Water Resistance",
+      "value": "50m"
+    }
+  ],
+  "features": [
+    "Stainless-steel case and band",
+    "Accuracy Accuracy: ±20 seconds per month"
+  ],
+  "imageCount": 1,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
