@@ -1,11 +1,14 @@
 {
   "title": "Omorfia Women's Watch OM10099F3BGR",
   "sku": "OM10099F3BGR",
+  "subCategory": "general",
   "display": "Analog",
   "gender": "Women",
   "price": 120,
   "discount": 15,
+  "isOutOfStock": true,
   "isNewArrival": false,
+  "isVisible": true,
   "isFeatured": false,
   "isLimitedEdition": false,
   "specifications": [
