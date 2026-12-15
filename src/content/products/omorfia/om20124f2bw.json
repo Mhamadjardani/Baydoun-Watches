@@ -1,11 +1,14 @@
 {
   "title": "Omorfia Women's Watch OM20124F2BW",
   "sku": "OM20124F2BW",
+  "subCategory": "general",
   "display": "Analog",
   "gender": "Women",
   "price": 120,
   "discount": 15,
+  "isOutOfStock": true,
   "isNewArrival": false,
+  "isVisible": true,
   "isFeatured": false,
   "isLimitedEdition": false,
   "specifications": [
