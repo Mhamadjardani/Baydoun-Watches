@@ -1,11 +1,14 @@
 {
   "title": "Omorfia Women's Watch OM10099F1BN",
   "sku": "OM10099F1BN",
+  "subCategory": "general",
   "display": "Analog",
   "gender": "Women",
   "price": 110,
   "discount": 15,
+  "isOutOfStock": true,
   "isNewArrival": false,
+  "isVisible": true,
   "isFeatured": false,
   "isLimitedEdition": false,
   "specifications": [
