@@ -1,11 +1,14 @@
 {
   "title": "Omorfia Women's Watch OM4010F2SGR",
   "sku": "OM4010F2SGR",
+  "subCategory": "general",
   "display": "Analog",
   "gender": "Women",
   "price": 110,
   "discount": 15,
+  "isOutOfStock": true,
   "isNewArrival": false,
+  "isVisible": true,
   "isFeatured": false,
   "isLimitedEdition": false,
   "specifications": [
