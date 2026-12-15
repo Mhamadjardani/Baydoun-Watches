@@ -5,7 +5,7 @@
   "gender": "Men",
   "price": 195,
   "discount": 5,
-  "isOutOfStock": false,
+  "isOutOfStock": true,
   "isNewArrival": true,
   "isVisible": true,
   "isFeatured": false,
