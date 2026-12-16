@@ -1,0 +1,56 @@
+{
+  "title": "G-Shock Casual Men Watch G-7900-3DR",
+  "sku": "G-7900-3DR",
+  "subCategory": "g-shock",
+  "display": "Digital",
+  "gender": "Men",
+  "price": 150,
+  "discount": 15,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Weight",
+      "value": "68.2 g"
+    },
+    {
+      "label": "Dimensions",
+      "value": "52.4 × 50 × 17.7 mm"
+    },
+    {
+      "label": "Color",
+      "value": "Blue"
+    },
+    {
+      "label": "Band Material",
+      "value": "Resin"
+    },
+    {
+      "label": "Display Type",
+      "value": "Digital"
+    },
+    {
+      "label": "Water Resistance",
+      "value": "200m"
+    }
+  ],
+  "features": [
+    "Hourly time signal",
+    "12/24-hour format",
+    "Electro-luminescent backlight",
+    "Flash alert Flashes with buzzer that sounds for alarms, hourly time signal, countdown timer time up alarm, countdown timer progress beeper, and stopwatch auto start",
+    "Low temperature resistant (-20?C)",
+    "World time",
+    "Moon data ",
+    "Tide graph",
+    "Countdown Timer",
+    "5 multi-function alarms (with 1 snooze alarm)",
+    "Button operation tone on/off"
+  ],
+  "imageCount": 3,
+  "arrivalDate": "2026-08-30",
+  "createdAt": "2026-08-30"
+}
