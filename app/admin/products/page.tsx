@@ -20,8 +20,13 @@ export default async function ProductAdminPage({ searchParams }: { searchParams:
       githubLogin={user?.login ?? "Not signed in"}
       supabaseUrl={process.env.SUPABASE_URL ?? ""}
       keystaticBasePath="/keystatic/branch/main"
-      initialQuery={firstValue(params.q)}
-      initialBrand={firstValue(params.brand) || "all"}
+      initialFilters={{
+        query: firstValue(params.q),
+        brand: firstValue(params.brand) || "all",
+        collection: firstValue(params.collection) || "all",
+        gender: firstValue(params.gender) || "all",
+        status: firstValue(params.status) || "all",
+      }}
       initialPage={Math.max(1, Number.parseInt(firstValue(params.page), 10) || 1)}
     />
   );

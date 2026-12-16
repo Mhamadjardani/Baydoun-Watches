@@ -3,7 +3,8 @@
 import React, { useMemo, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { MenuIcon, menuIcons, menuItems, type MenuItem } from "./menuItem";
-import { getSearchableProductText, ProductCard } from "@/lib/type";
+import type { ProductCard } from "@/lib/type";
+import { collectionShortcuts, searchProducts } from "@/lib/search";
 import Image from "next/image";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import { BRAND_LABELS, finalPrice, formatPrice } from "@/lib/showcase";
@@ -48,14 +49,20 @@ const DesktopNavbar: React.FC<{
     });
   };
 
-  const searchResults = useMemo(() => {
-    const query = searchValue.trim().toLowerCase();
-    if (!query) return [];
-
-    return products
-      .filter((product) => getSearchableProductText(product).includes(query))
-      .slice(0, 6);
+  const { searchResults, searchShortcuts, searchTotal } = useMemo(() => {
+    const hits = searchProducts(products, searchValue);
+    return {
+      searchResults: hits.slice(0, 6).map((hit) => hit.product),
+      searchShortcuts: collectionShortcuts(hits, searchValue),
+      searchTotal: hits.length,
+    };
   }, [products, searchValue]);
+
+  const onShortcutSelect = (href: string) => {
+    router.push(href);
+    setSearchValue("");
+    setIsSearch(false);
+  };
 
   const onSearchSubmit = () => {
     const query = searchValue.trim();
@@ -171,6 +178,20 @@ const DesktopNavbar: React.FC<{
                 <div className="absolute right-0 top-full z-50 mt-2 w-130 max-w-[90vw] max-h-80 overflow-y-auto rounded-3xl font-jost border border-gold/20 bg-paper/95 shadow-[0_20px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
                   {searchResults.length > 0 ? (
                     <>
+                      {searchShortcuts.length > 0 && (
+                        <div className="flex flex-wrap gap-2 border-b border-gold/20 px-4 py-3">
+                          {searchShortcuts.map((shortcut) => (
+                            <button
+                              key={shortcut.href}
+                              type="button"
+                              onClick={() => onShortcutSelect(shortcut.href)}
+                              className="cursor-pointer rounded-full border border-gold/40 px-3 py-1.5 text-xs text-ink transition hover:bg-gold/10"
+                            >
+                              {shortcut.label} <span className="tabular-nums text-ink/50">({shortcut.count})</span> →
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {searchResults.map((product, index) => (
                         <button
                           key={product.slug + index}
@@ -217,7 +238,7 @@ const DesktopNavbar: React.FC<{
                         onClick={onSearchSubmit}
                         className="w-full border-t border-gold/20 px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-ink transition hover:bg-gold/10"
                       >
-                        See all results for &quot;{searchValue.trim()}&quot;
+                        See all {searchTotal} results for &quot;{searchValue.trim()}&quot;
                       </button>
                     </>
                   ) : (

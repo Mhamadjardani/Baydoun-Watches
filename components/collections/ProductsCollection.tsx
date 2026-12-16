@@ -9,6 +9,7 @@ import { inStockFirst } from "@/components/OutOfStockBadge";
 import PageHeader from "@/components/showroom/PageHeader";
 import WatchCard from "@/components/showroom/WatchCard";
 import { BRAND_LABELS } from "@/lib/showcase";
+import { productGender } from "@/lib/search";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -154,6 +155,9 @@ const ProductsCollection = ({
       ).filter(Boolean);
     }
 
+    // Accessories have no gender, so they never add a "Unisex" option.
+    if (key === "gender") return Array.from(new Set(products.map(productGender))).filter(Boolean);
+
     return Array.from(new Set(products.map((product) => product[key]))).filter(
       Boolean,
     );
@@ -172,7 +176,9 @@ const ProductsCollection = ({
         const productValue =
           key === "subCategory"
             ? normalizeSubCategoryValue(product.subCategory, product.brand)
-            : product[key];
+            : key === "gender"
+              ? productGender(product)
+              : product[key];
 
         return (
           selectedValues.length === 0 ||
