@@ -1,0 +1,55 @@
+{
+  "title": "Casio Digital men Watch W-738H-1AVDF",
+  "sku": "W-738H-1AVDF",
+  "subCategory": "general",
+  "description": "Featuring a square face and a vibration alarm, the W-738 is designed for everyday wear and active use.\nA carefully balanced mid-size case, measuring 47.0 mm by 42.8 mm with a profile of 13.4 mm, sits naturally on the wrist for all-day comfort. A shorter hole pitch allows finer adjustment of the band, making vibration alerts easier to feel. The display is large and easy to read at a glance. Controls are arranged for simple operation, with the start/vibration setting button clearly identified by its shape and accent color. The center light button is compact but easy to press, even during movement.\nThe watch also offers 100-meter water resistance, an approximate 10-year battery life, and a high-brightness LED backlight, making it a reliable and versatile companion for daily life, sports, and work.",
+  "display": "Digital",
+  "gender": "Women",
+  "price": 65,
+  "discount": 15,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Weight",
+      "value": "43 g"
+    },
+    {
+      "label": "Dimensions",
+      "value": "47 × 42.8 × 13.5 mm"
+    },
+    {
+      "label": "Color",
+      "value": "Black"
+    },
+    {
+      "label": "Band Material",
+      "value": "Resin"
+    },
+    {
+      "label": "Water Resistance",
+      "value": "100m"
+    }
+  ],
+  "features": [
+    "LED backlight",
+    "Daily alarm",
+    "Hourly time signal",
+    "Auto-calendar (29 days for February)",
+    "12/24-hour format",
+    "Regular timekeeping: Hour, minute, second, pm, date, day",
+    "Accuracy: ?30 seconds per month",
+    "World time",
+    "Vibration alarm ",
+    "Stopwatch",
+    "10 years battery ",
+    "Timer ",
+    "Mute feature "
+  ],
+  "imageCount": 4,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
