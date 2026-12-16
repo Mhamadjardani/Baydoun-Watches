@@ -9,7 +9,8 @@ type Props = { products: Product[]; githubLogin: string; supabaseUrl: string; ke
 const PAGE_SIZE = 24;
 // Returning to the tab only re-syncs if the last sync is older than this.
 const MIN_AUTO_SYNC_INTERVAL_MS = 60_000;
-const ADMIN_SCROLL_KEY = "admin-products-scroll";
+const ADMIN_VIEW_KEY = "admin-products-view";
+type SavedView = { query: string; brand: string; page: number; top: number };
 
 function browserKeystaticToken() {
   const githubToken = document.cookie
@@ -169,18 +170,28 @@ export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, 
     if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", next);
   }, [query, brand, currentPage]);
 
-  // Restore the list's scroll position after coming back from "Edit details".
+  // After "Edit details" -> Back, restore the filters and scroll position saved on click.
+  // The URL usually still has the filters, but this also covers it losing them.
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(ADMIN_SCROLL_KEY) ?? "null") as { url: string; top: number } | null;
-      sessionStorage.removeItem(ADMIN_SCROLL_KEY);
-      if (saved && saved.url === `${window.location.pathname}${window.location.search}` && scroller.current) scroller.current.scrollTop = saved.top;
+      const saved = JSON.parse(sessionStorage.getItem(ADMIN_VIEW_KEY) ?? "null") as SavedView | null;
+      sessionStorage.removeItem(ADMIN_VIEW_KEY);
+      const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (!saved || navigation?.type !== "back_forward") return;
+      // Set the filters on the next frame, then scroll two frames later once React has rendered them.
+      requestAnimationFrame(() => {
+        setQuery(saved.query);
+        setBrand(saved.brand);
+        setPage(saved.page);
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (scroller.current) scroller.current.scrollTop = saved.top; }));
+      });
     } catch { /* ignore bad or blocked storage */ }
   }, []);
 
-  function rememberScroll() {
+  function rememberView() {
     try {
-      sessionStorage.setItem(ADMIN_SCROLL_KEY, JSON.stringify({ url: `${window.location.pathname}${window.location.search}`, top: scroller.current?.scrollTop ?? 0 }));
+      const view: SavedView = { query, brand, page: currentPage, top: scroller.current?.scrollTop ?? 0 };
+      sessionStorage.setItem(ADMIN_VIEW_KEY, JSON.stringify(view));
     } catch { /* ignore blocked storage */ }
   }
 
@@ -239,7 +250,7 @@ export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, 
         <BulkDiscount products={productData} requestHeaders={requestHeaders} />
         <section className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#1a1a1a] p-3"><input className="min-w-64 flex-1 rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#e8d49a]" onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search by SKU or product name…" value={query} /><select className="rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none focus:border-[#e8d49a]" onChange={(event) => { setBrand(event.target.value); setPage(1); }} value={brand}><option value="all">All brands</option>{brands.map((name) => <option key={name} value={name}>{name}</option>)}</select><span className="px-2 text-xs text-white/45">Showing {visibleProducts.length} of {filtered.length}</span></section>
         {message && <div className="mb-5 rounded-xl border border-[#e8d49a]/30 bg-[#e8d49a]/10 px-4 py-3 text-sm text-[#e8d49a]">{message}</div>}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visibleProducts.map((product) => <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#1a1a1a] transition hover:border-[#e8d49a]/40" key={`${product.brand}/${product.slug}`}><div className="relative aspect-[1.15] bg-[#f8f7f2] p-4"><img alt={product.title} className="h-full w-full object-contain" src={`${product.image}?v=${imageVersion}`} /><span className="absolute left-3 top-3 rounded-md bg-[#131313]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8d49a]">{product.brand}</span></div><div className="p-4"><h2 className="truncate font-medium">{product.title}</h2><p className="mt-1 text-xs text-white/45">{product.slug} · {product.imageCount} image{product.imageCount === 1 ? "" : "s"}</p><div className="mt-4 grid grid-cols-2 gap-2">{Array.from({ length: product.imageCount }, (_, index) => { const slot = index + 1; const key = `${product.brand}/${product.slug}/${slot}`; return <ImageSlot busy={busy === key} key={`${slot}-${imageVersion}`} onSelect={(file) => void upload(product.brand, product.slug, slot, file)} slot={slot} src={imageUrl(supabaseUrl, product.brand, product.slug, slot, imageVersion)} title={product.title} />; })}</div><div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs"><button className="text-white/45 transition hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40" disabled={product.imageCount <= 1 || busy !== null} onClick={() => void remove(product.brand, product.slug, product.imageCount)} type="button">Delete last</button><Link className="font-medium text-[#e8d49a] transition hover:text-white" onClick={rememberScroll} href={`${keystaticBasePath}/collection/${product.brand}/item/${product.slug}`}>Edit details →</Link></div></div></article>)}</div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visibleProducts.map((product) => <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#1a1a1a] transition hover:border-[#e8d49a]/40" key={`${product.brand}/${product.slug}`}><div className="relative aspect-[1.15] bg-[#f8f7f2] p-4"><img alt={product.title} className="h-full w-full object-contain" src={`${product.image}?v=${imageVersion}`} /><span className="absolute left-3 top-3 rounded-md bg-[#131313]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8d49a]">{product.brand}</span></div><div className="p-4"><h2 className="truncate font-medium">{product.title}</h2><p className="mt-1 text-xs text-white/45">{product.slug} · {product.imageCount} image{product.imageCount === 1 ? "" : "s"}</p><div className="mt-4 grid grid-cols-2 gap-2">{Array.from({ length: product.imageCount }, (_, index) => { const slot = index + 1; const key = `${product.brand}/${product.slug}/${slot}`; return <ImageSlot busy={busy === key} key={`${slot}-${imageVersion}`} onSelect={(file) => void upload(product.brand, product.slug, slot, file)} slot={slot} src={imageUrl(supabaseUrl, product.brand, product.slug, slot, imageVersion)} title={product.title} />; })}</div><div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs"><button className="text-white/45 transition hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40" disabled={product.imageCount <= 1 || busy !== null} onClick={() => void remove(product.brand, product.slug, product.imageCount)} type="button">Delete last</button><a className="font-medium text-[#e8d49a] transition hover:text-white" onClick={rememberView} href={`${keystaticBasePath}/collection/${product.brand}/item/${product.slug}`}>Edit details →</a></div></div></article>)}</div>
         <nav className="mt-8 flex items-center justify-center gap-4" aria-label="Product pagination"><button className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-[#e8d49a] hover:text-[#e8d49a] disabled:opacity-30" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} type="button">← Previous</button><span className="text-sm text-white/50">Page <strong className="text-white">{currentPage}</strong> of {totalPages}</span><button className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-[#e8d49a] hover:text-[#e8d49a] disabled:opacity-30" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)} type="button">Next →</button></nav>
       </div>
       {confirmDelete && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><div className="w-full max-w-md rounded-2xl border border-[#e8d49a]/30 bg-[#1a1a1a] p-6 shadow-2xl"><div className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-red-400/10 text-xl text-red-300">!</div><h2 className="text-xl font-semibold">Delete image?</h2><p className="mt-2 text-sm leading-6 text-white/55">This permanently deletes <strong className="text-white">{confirmDelete.slot}.webp</strong> for <strong className="text-white">{confirmDelete.sku}</strong> and reduces its Image Count. This cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button className="rounded-lg border border-white/10 px-4 py-2 text-sm text-white/65 hover:border-white/30" onClick={() => setConfirmDelete(null)} type="button">Cancel</button><button className="rounded-lg bg-red-400 px-4 py-2 text-sm font-semibold text-[#131313] hover:bg-red-300" onClick={() => void confirmRemove()} type="button">Delete image</button></div></div></div>}
