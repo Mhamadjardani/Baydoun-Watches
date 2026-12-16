@@ -5,10 +5,11 @@ import BulkDiscount from "./BulkDiscount";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type Product = { slug: string; brand: string; title: string; imageCount: number; price: number; image: string; subCategory?: string | null; discount?: number | null };
-type Props = { products: Product[]; githubLogin: string; supabaseUrl: string; keystaticBasePath: string };
+type Props = { products: Product[]; githubLogin: string; supabaseUrl: string; keystaticBasePath: string; initialQuery?: string; initialBrand?: string; initialPage?: number };
 const PAGE_SIZE = 24;
 // Returning to the tab only re-syncs if the last sync is older than this.
 const MIN_AUTO_SYNC_INTERVAL_MS = 60_000;
+const ADMIN_SCROLL_KEY = "admin-products-scroll";
 
 function browserKeystaticToken() {
   const githubToken = document.cookie
@@ -90,11 +91,12 @@ function ImageSlot({ src, slot, title, busy, onSelect }: { src: string; slot: nu
   );
 }
 
-export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, keystaticBasePath }: Props) {
+export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, keystaticBasePath, initialQuery = "", initialBrand = "all", initialPage = 1 }: Props) {
   const [productData, setProductData] = useState(products);
-  const [query, setQuery] = useState("");
-  const [brand, setBrand] = useState("all");
-  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState(initialQuery);
+  const [brand, setBrand] = useState(initialBrand);
+  const [page, setPage] = useState(initialPage);
+  const scroller = useRef<HTMLElement>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [imageVersion, setImageVersion] = useState(1);
@@ -155,6 +157,33 @@ export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, 
   }, [visibleKey, refreshRequest]);
   useEffect(() => { const unlockScroll = () => { document.body.style.overflow = ""; document.documentElement.style.overflow = ""; }; unlockScroll(); window.addEventListener("pageshow", unlockScroll); return () => { window.removeEventListener("pageshow", unlockScroll); unlockScroll(); }; }, []);
 
+  // Keep search, brand and page in the URL (replaceState, no new history entries) so the
+  // browser Back button from Keystatic returns to the same filtered view.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (brand !== "all") params.set("brand", brand);
+    if (currentPage > 1) params.set("page", String(currentPage));
+    const search = params.toString();
+    const next = `${window.location.pathname}${search ? `?${search}` : ""}`;
+    if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", next);
+  }, [query, brand, currentPage]);
+
+  // Restore the list's scroll position after coming back from "Edit details".
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(ADMIN_SCROLL_KEY) ?? "null") as { url: string; top: number } | null;
+      sessionStorage.removeItem(ADMIN_SCROLL_KEY);
+      if (saved && saved.url === `${window.location.pathname}${window.location.search}` && scroller.current) scroller.current.scrollTop = saved.top;
+    } catch { /* ignore bad or blocked storage */ }
+  }, []);
+
+  function rememberScroll() {
+    try {
+      sessionStorage.setItem(ADMIN_SCROLL_KEY, JSON.stringify({ url: `${window.location.pathname}${window.location.search}`, top: scroller.current?.scrollTop ?? 0 }));
+    } catch { /* ignore blocked storage */ }
+  }
+
   function requestHeaders() {
     const token = browserKeystaticToken();
     return token ? { "x-keystatic-access-token": token } : undefined;
@@ -201,16 +230,16 @@ export default function ProductImageAdmin({ products, githubLogin, supabaseUrl, 
   }
 
   return (
-    <main className="h-screen overflow-y-auto overscroll-contain bg-[#131313] px-4 py-6 text-white sm:px-6 lg:px-8">
+    <main ref={scroller} className="h-screen overflow-y-auto overscroll-contain bg-[#131313] px-4 py-6 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1500px]">
         <header className="mb-7 rounded-2xl border border-[#e8d49a]/20 bg-[#1a1a1a] p-5 shadow-2xl shadow-black/20 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-5"><div><div className="mb-3 flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-[#e8d49a] shadow-[0_0_12px_#e8d49a]" /><p className="text-xs font-semibold uppercase tracking-wide text-[#e8d49a]">Baydoun Watches · Studio</p></div><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Product image library</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">Replace numbered product images without renaming them. Missing images appear as upload-ready slots. Press Refresh after editing products in Keystatic.</p></div><Link className="rounded-xl border border-[#e8d49a]/40 px-4 py-2.5 text-sm font-medium text-[#e8d49a] transition hover:bg-[#e8d49a] hover:text-[#131313]" href="/keystatic/">Open Keystatic ↗</Link></div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-xs text-white/45"><span>Session: <strong className="font-medium text-white/75">{githubLogin}</strong></span><span>{products.length} products</span><span>{syncing ? "Syncing…" : syncStatus}</span><button className="text-[#e8d49a] transition hover:text-white disabled:opacity-40" disabled={syncing} onClick={() => setRefreshRequest((value) => value + 1)} type="button">Refresh</button></div>
         </header>
         <BulkDiscount products={productData} requestHeaders={requestHeaders} />
-        <section className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#1a1a1a] p-3"><input className="min-w-64 flex-1 rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#e8d49a]" onChange={(event) => setQuery(event.target.value)} placeholder="Search by SKU or product name…" value={query} /><select className="rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none focus:border-[#e8d49a]" onChange={(event) => setBrand(event.target.value)} value={brand}><option value="all">All brands</option>{brands.map((name) => <option key={name} value={name}>{name}</option>)}</select><span className="px-2 text-xs text-white/45">Showing {visibleProducts.length} of {filtered.length}</span></section>
+        <section className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#1a1a1a] p-3"><input className="min-w-64 flex-1 rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#e8d49a]" onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search by SKU or product name…" value={query} /><select className="rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-2.5 text-sm text-white outline-none focus:border-[#e8d49a]" onChange={(event) => { setBrand(event.target.value); setPage(1); }} value={brand}><option value="all">All brands</option>{brands.map((name) => <option key={name} value={name}>{name}</option>)}</select><span className="px-2 text-xs text-white/45">Showing {visibleProducts.length} of {filtered.length}</span></section>
         {message && <div className="mb-5 rounded-xl border border-[#e8d49a]/30 bg-[#e8d49a]/10 px-4 py-3 text-sm text-[#e8d49a]">{message}</div>}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visibleProducts.map((product) => <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#1a1a1a] transition hover:border-[#e8d49a]/40" key={`${product.brand}/${product.slug}`}><div className="relative aspect-[1.15] bg-[#f8f7f2] p-4"><img alt={product.title} className="h-full w-full object-contain" src={`${product.image}?v=${imageVersion}`} /><span className="absolute left-3 top-3 rounded-md bg-[#131313]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8d49a]">{product.brand}</span></div><div className="p-4"><h2 className="truncate font-medium">{product.title}</h2><p className="mt-1 text-xs text-white/45">{product.slug} · {product.imageCount} image{product.imageCount === 1 ? "" : "s"}</p><div className="mt-4 grid grid-cols-2 gap-2">{Array.from({ length: product.imageCount }, (_, index) => { const slot = index + 1; const key = `${product.brand}/${product.slug}/${slot}`; return <ImageSlot busy={busy === key} key={`${slot}-${imageVersion}`} onSelect={(file) => void upload(product.brand, product.slug, slot, file)} slot={slot} src={imageUrl(supabaseUrl, product.brand, product.slug, slot, imageVersion)} title={product.title} />; })}</div><div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs"><button className="text-white/45 transition hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40" disabled={product.imageCount <= 1 || busy !== null} onClick={() => void remove(product.brand, product.slug, product.imageCount)} type="button">Delete last</button><Link className="font-medium text-[#e8d49a] transition hover:text-white" href={`${keystaticBasePath}/collection/${product.brand}/item/${product.slug}`}>Edit details →</Link></div></div></article>)}</div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visibleProducts.map((product) => <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#1a1a1a] transition hover:border-[#e8d49a]/40" key={`${product.brand}/${product.slug}`}><div className="relative aspect-[1.15] bg-[#f8f7f2] p-4"><img alt={product.title} className="h-full w-full object-contain" src={`${product.image}?v=${imageVersion}`} /><span className="absolute left-3 top-3 rounded-md bg-[#131313]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#e8d49a]">{product.brand}</span></div><div className="p-4"><h2 className="truncate font-medium">{product.title}</h2><p className="mt-1 text-xs text-white/45">{product.slug} · {product.imageCount} image{product.imageCount === 1 ? "" : "s"}</p><div className="mt-4 grid grid-cols-2 gap-2">{Array.from({ length: product.imageCount }, (_, index) => { const slot = index + 1; const key = `${product.brand}/${product.slug}/${slot}`; return <ImageSlot busy={busy === key} key={`${slot}-${imageVersion}`} onSelect={(file) => void upload(product.brand, product.slug, slot, file)} slot={slot} src={imageUrl(supabaseUrl, product.brand, product.slug, slot, imageVersion)} title={product.title} />; })}</div><div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs"><button className="text-white/45 transition hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40" disabled={product.imageCount <= 1 || busy !== null} onClick={() => void remove(product.brand, product.slug, product.imageCount)} type="button">Delete last</button><Link className="font-medium text-[#e8d49a] transition hover:text-white" onClick={rememberScroll} href={`${keystaticBasePath}/collection/${product.brand}/item/${product.slug}`}>Edit details →</Link></div></div></article>)}</div>
         <nav className="mt-8 flex items-center justify-center gap-4" aria-label="Product pagination"><button className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-[#e8d49a] hover:text-[#e8d49a] disabled:opacity-30" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} type="button">← Previous</button><span className="text-sm text-white/50">Page <strong className="text-white">{currentPage}</strong> of {totalPages}</span><button className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-[#e8d49a] hover:text-[#e8d49a] disabled:opacity-30" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)} type="button">Next →</button></nav>
       </div>
       {confirmDelete && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><div className="w-full max-w-md rounded-2xl border border-[#e8d49a]/30 bg-[#1a1a1a] p-6 shadow-2xl"><div className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-red-400/10 text-xl text-red-300">!</div><h2 className="text-xl font-semibold">Delete image?</h2><p className="mt-2 text-sm leading-6 text-white/55">This permanently deletes <strong className="text-white">{confirmDelete.slot}.webp</strong> for <strong className="text-white">{confirmDelete.sku}</strong> and reduces its Image Count. This cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button className="rounded-lg border border-white/10 px-4 py-2 text-sm text-white/65 hover:border-white/30" onClick={() => setConfirmDelete(null)} type="button">Cancel</button><button className="rounded-lg bg-red-400 px-4 py-2 text-sm font-semibold text-[#131313] hover:bg-red-300" onClick={() => void confirmRemove()} type="button">Delete image</button></div></div></div>}

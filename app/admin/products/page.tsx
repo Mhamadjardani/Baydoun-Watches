@@ -4,7 +4,12 @@ import ProductImageAdmin from "./ProductImageAdmin";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductAdminPage() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+const firstValue = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+export default async function ProductAdminPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
   const user = await getAdminUser();
   const loadedProducts = await getAllProducts();
   const products = loadedProducts.length > 0 ? loadedProducts : await getAllProductsFromFiles();
@@ -15,6 +20,9 @@ export default async function ProductAdminPage() {
       githubLogin={user?.login ?? "Not signed in"}
       supabaseUrl={process.env.SUPABASE_URL ?? ""}
       keystaticBasePath="/keystatic/branch/main"
+      initialQuery={firstValue(params.q)}
+      initialBrand={firstValue(params.brand) || "all"}
+      initialPage={Math.max(1, Number.parseInt(firstValue(params.page), 10) || 1)}
     />
   );
 }
