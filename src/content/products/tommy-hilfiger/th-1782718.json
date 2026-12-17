@@ -1,0 +1,51 @@
+{
+  "title": "TOMMY HILFIGER, NATALIE TH 1782718",
+  "sku": "TH 1782718",
+  "display": "Analog",
+  "gender": "Women",
+  "price": 150,
+  "discount": 5,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Movement",
+      "value": "QUARTZ"
+    },
+    {
+      "label": "Band Material",
+      "value": "Stainless Steel "
+    },
+    {
+      "label": "Band Color",
+      "value": "Gold"
+    },
+    {
+      "label": "Dial Color",
+      "value": "Gold"
+    },
+    {
+      "label": "Case Diameter",
+      "value": "34 MM"
+    },
+    {
+      "label": "Case Color",
+      "value": "Gold"
+    },
+    {
+      "label": "Bezel",
+      "value": "Gold"
+    },
+    {
+      "label": "Water Resistant",
+      "value": "3 ATM"
+    }
+  ],
+  "features": [],
+  "imageCount": 1,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
