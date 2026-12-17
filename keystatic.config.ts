@@ -8,9 +8,11 @@ function brandCollection(
   subcategories?: string[],
   // Accessories (watch boxes…) have no display type or gender, and default to
   // their first subcategory instead of "General".
-  options: { watch?: boolean; defaultSubCategory?: string } = {},
+  // mainSubCategory replaces the "General" option, e.g. Omorfia's main line is "Omorfia".
+  options: { watch?: boolean; defaultSubCategory?: string; mainSubCategory?: { label: string; value: string } } = {},
 ) {
-  const { watch = true, defaultSubCategory = "general" } = options;
+  const { watch = true, mainSubCategory = { label: "General", value: "general" } } = options;
+  const defaultSubCategory = options.defaultSubCategory ?? mainSubCategory.value;
   const toSlug = (name: string) =>
     name
       .trim()
@@ -57,7 +59,7 @@ function brandCollection(
         ? fields.select({
             label: "subCategory",
             options: [
-              { label: "General", value: "general" },
+              mainSubCategory,
               ...subcategories.map((s) => ({
                 label: s,
                 value: s.toLowerCase().replace(/\s+/g, "-"),
@@ -197,7 +199,9 @@ export default config({
     ]),
     // dkny: brandCollection("DKNY", "dkny"),
     lacoste: brandCollection("Lacoste", "lacoste"),
-    omorfia: brandCollection("Omorfia", "omorfia", ["Omorfia Club"]),
+    omorfia: brandCollection("Omorfia", "omorfia", ["Omorfia Club"], {
+      mainSubCategory: { label: "Omorfia", value: "omorfia" },
+    }),
     rovina: brandCollection("Rovina", "rovina"),
     tommyHilfiger: brandCollection("Tommy Hilfiger", "tommy-hilfiger"),
     qq: brandCollection("Q&Q", "q-and-q"),

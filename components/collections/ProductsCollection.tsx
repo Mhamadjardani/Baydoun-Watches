@@ -382,9 +382,14 @@ const ProductsCollection = ({
                                 const checked = selectedFilters[filter.key].includes(option!);
                                 const optionItemCount = products.filter((p) => {
                                   if (filter.key === "subCategory") {
-                                    return normalizeSubCategoryValue(p.subCategory, p.brand) === option;
+                                    // Count only the chosen brands: several brands share names like "general".
+                                    return (
+                                      selectedFilters.brand.includes(p.brand) &&
+                                      normalizeSubCategoryValue(p.subCategory, p.brand) === option
+                                    );
                                   }
-                                  return p[filter.key] === option || p.brand === option;
+                                  if (filter.key === "gender") return productGender(p) === option;
+                                  return p[filter.key] === option;
                                 }).length;
                                 const label =
                                   filter.key === "subCategory"
