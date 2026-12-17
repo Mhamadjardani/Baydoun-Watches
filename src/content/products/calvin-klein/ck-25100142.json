@@ -1,0 +1,51 @@
+{
+  "title": "Calvin Klein GEOMETRIC ELEGANCE  CK 25100142",
+  "sku": "CK 25100142",
+  "display": "Analog",
+  "gender": "Women",
+  "price": 230,
+  "discount": 5,
+  "isOutOfStock": true,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Movement",
+      "value": "QUARTZ"
+    },
+    {
+      "label": "Band Material",
+      "value": "BRACELET"
+    },
+    {
+      "label": "Band Color",
+      "value": "Gold"
+    },
+    {
+      "label": "Dial Color",
+      "value": "Gold"
+    },
+    {
+      "label": "Case Diameter",
+      "value": "23 MM"
+    },
+    {
+      "label": "Case Color",
+      "value": "STAINLESS STEEL"
+    },
+    {
+      "label": "Bezel",
+      "value": "GOLD"
+    },
+    {
+      "label": "Water Resistant",
+      "value": "3 ATM"
+    }
+  ],
+  "features": [],
+  "imageCount": 3,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
