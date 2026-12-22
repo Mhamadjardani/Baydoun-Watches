@@ -5,7 +5,7 @@
   "gender": "Women",
   "price": 170,
   "discount": 5,
-  "isOutOfStock": true,
+  "isOutOfStock": false,
   "isNewArrival": false,
   "isVisible": true,
   "isFeatured": false,
