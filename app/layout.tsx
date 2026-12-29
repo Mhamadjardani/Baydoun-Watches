@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import ScrollReset from "../components/ScrollReset";
 import "./globals.css";
 
@@ -76,7 +77,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${cormorant.variable} ${jost.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><ScrollReset />{children}</body>
+      <body className="min-h-full flex flex-col"><ScrollReset />{children}<Analytics /></body>
     </html>
   );
 }
