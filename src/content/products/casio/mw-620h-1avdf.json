@@ -1,0 +1,48 @@
+{
+  "title": "Casio 3H Unisex Watch MW-620H-1AVDF",
+  "sku": "MW-620H-1AVDF ",
+  "subCategory": "general",
+  "display": "Analog",
+  "gender": "Men",
+  "price": 52,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Weight",
+      "value": "48g"
+    },
+    {
+      "label": "Dimensions",
+      "value": "50.5 × 48.1 × 13.6 mm"
+    },
+    {
+      "label": "Color",
+      "value": "Black"
+    },
+    {
+      "label": "Band Material",
+      "value": "Resin "
+    },
+    {
+      "label": "Special Feature",
+      "value": "Analog"
+    },
+    {
+      "label": "Water Resistance",
+      "value": "100m"
+    }
+  ],
+  "features": [
+    "Regular timekeeping",
+    "Approx. battery life: 3 years on SR626SW",
+    "Accuracy: ±20 seconds per month",
+    "Light"
+  ],
+  "imageCount": 1,
+  "arrivalDate": "2026-07-04",
+  "createdAt": "2026-07-04"
+}
