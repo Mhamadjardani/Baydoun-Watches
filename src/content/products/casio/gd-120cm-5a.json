@@ -1,0 +1,52 @@
+{
+  "title": "G-Shock Casual Digital Men watch GD-120CM-5A",
+  "sku": "GD-120CM-5A",
+  "subCategory": "g-shock",
+  "display": "Digital",
+  "gender": "Men",
+  "price": 180,
+  "discount": 15,
+  "isOutOfStock": false,
+  "isNewArrival": false,
+  "isVisible": true,
+  "isFeatured": false,
+  "isLimitedEdition": false,
+  "specifications": [
+    {
+      "label": "Weight",
+      "value": "72 g"
+    },
+    {
+      "label": "Dimensions",
+      "value": "55 × 51.2 × 17.4 mm"
+    },
+    {
+      "label": "Color",
+      "value": "Camouflage "
+    },
+    {
+      "label": "Band Material",
+      "value": "Resin"
+    },
+    {
+      "label": "Display Type",
+      "value": "Digital"
+    },
+    {
+      "label": "Water Resistance",
+      "value": "200m"
+    }
+  ],
+  "features": [
+    "LED Light",
+    "World Time",
+    "Daily alarm",
+    "Timer",
+    "Hourly time signal",
+    "12/24-hour format",
+    "Battery display/alert"
+  ],
+  "imageCount": 1,
+  "arrivalDate": "2026-08-29",
+  "createdAt": "2026-08-29"
+}
