@@ -64,7 +64,7 @@ wrapped in a `<form>` (`836259d`). Most other commits are Keystatic content edit
 - `app/api/admin/products?items=brand:sku,...` (≤48): latest JSON from GitHub via one GraphQL call (`lib/githubContent.ts`, `GITHUB_ADMIN_PAT`, 30s cache).
 - `lib/adminAuth.ts` `getAdminUser()`: the token must belong to a GitHub user with push access to the repo (cached 5 min).
 
-**Other:** `scripts/patch-keystatic.mjs` (postinstall, pinned to @keystatic/core 0.5.50, fixes #1626),
+**Other:** (Keystatic 0.6 fixes #1626 itself, so the old postinstall patch is gone.)
 `scripts/check_supabase_upload.js` (manual check), `lib/supabase.ts` (dead, commented out), `PORTFOLIO.md` (portfolio blurb),
 `ROADMAP.md` (email/promo plan), `README.md` (default create-next-app text). `next.config.ts`: `images.unoptimized`, Supabase host allowed.
 
